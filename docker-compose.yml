@@ -1,0 +1,48 @@
+services:
+  subs:
+    build: .
+    ports:
+      - "${SERVER_EXTERNAL_PORT:-8081}:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://subs-db:5432/${DB_NAME}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+
+      JWT_SECRET: ${JWT_SECRET}
+
+      CRM_BASE_URL: ${CRM_BASE_URL}
+      CRM_CONNECT_TIMEOUT: ${CRM_CONNECT_TIMEOUT:-1s}
+      CRM_READ_TIMEOUT: ${CRM_READ_TIMEOUT:-2s}
+    depends_on:
+      subs-db:
+        condition: service_healthy
+    networks:
+      - subs-network
+      - crm-network
+
+  subs-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "${DB_EXTERNAL_PORT:-5433}:5432"
+    volumes:
+      - subs_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - subs-network
+
+networks:
+  subs-network:
+  crm-network:
+    external: true
+    name: ${CRM_DOCKER_NETWORK}
+
+volumes:
+  subs_postgres_data:
