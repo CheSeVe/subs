@@ -170,7 +170,7 @@ public class SubscriptionControllerTest {
         mockMvc.perform(get("/api/subscriptions")
                         .param("customerId", "3")
                         .param("productId", "5")
-                        .param("eventType", "PRODUCT_AVAILABLE")
+                        .param("eventType", "PRICE_CHANGED")
                         .param("createdFrom", "2026-01-02T12:00:00Z")
                         .param("createdTo", "2026-01-10T12:00:00Z"))
                 .andExpect(status().isOk())
@@ -202,7 +202,7 @@ public class SubscriptionControllerTest {
         mockMvc.perform(post("/api/subscriptions")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"customerId": 1, "productId": 5, "eventType": "PRODUCT_AVAILABLE"}
+                                {"customerId": 1, "productId": 5, "eventType": "PRICE_CHANGED"}
                                 """))
                 .andExpect(status().isCreated());
     }
@@ -224,7 +224,7 @@ public class SubscriptionControllerTest {
         mockMvc.perform(post("/api/subscriptions")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"customerId": 100, "productId": 5, "eventType": "PRODUCT_AVAILABLE"}
+                                {"customerId": 100, "productId": 5, "eventType": "PRICE_CHANGED"}
                                 """))
                 .andExpect(status().isNotFound());
     }
@@ -246,7 +246,7 @@ public class SubscriptionControllerTest {
         mockMvc.perform(post("/api/subscriptions")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"customerId": 1, "productId": 100, "eventType": "PRODUCT_AVAILABLE"}
+                                {"customerId": 1, "productId": 100, "eventType": "PRICE_CHANGED"}
                                 """))
                 .andExpect(status().isNotFound());
     }
@@ -297,7 +297,7 @@ public class SubscriptionControllerTest {
         mockMvc.perform(post("/api/subscriptions")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"customerId": 1, "productId": 5, "eventType": "PRODUCT_AVAILABLE"}
+                                {"customerId": 1, "productId": 5, "eventType": "PRICE_CHANGED"}
                                 """))
                 .andExpect(status().isServiceUnavailable());
     }
@@ -308,14 +308,14 @@ public class SubscriptionControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                "eventType": "PRODUCT_OUT_OF_STOCK"
+                                "eventType": "DESCRIPTION_CHANGED"
                                 }
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.customerId").value(1))
                 .andExpect(jsonPath("$.productId").value(1))
-                .andExpect(jsonPath("$.eventType").value("PRODUCT_OUT_OF_STOCK"))
+                .andExpect(jsonPath("$.eventType").value("DESCRIPTION_CHANGED"))
                 .andExpect(jsonPath("$.createdAt").value("2026-01-01T00:00:00Z"));
     }
 
@@ -339,7 +339,7 @@ public class SubscriptionControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                "eventType": "PRODUCT_OUT_OF_STOCK"
+                                "eventType": "DESCRIPTION_CHANGED"
                                 }
                                 """))
                 .andExpect(status().isNotFound());

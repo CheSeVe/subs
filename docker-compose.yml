@@ -4,21 +4,23 @@ services:
     ports:
       - "${SERVER_EXTERNAL_PORT:-8081}:8080"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://subs-db:5432/${DB_NAME}
-      SPRING_DATASOURCE_USERNAME: ${DB_USER}
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      APP_DATASOURCE_URL: jdbc:postgresql://subs-db:5432/${DB_NAME}
+      APP_DATASOURCE_USERNAME: ${DB_USER}
+      APP_DATASOURCE_PASSWORD: ${DB_PASSWORD}
 
       JWT_SECRET: ${JWT_SECRET}
 
       CRM_BASE_URL: ${CRM_BASE_URL}
       CRM_CONNECT_TIMEOUT: ${CRM_CONNECT_TIMEOUT:-1s}
       CRM_READ_TIMEOUT: ${CRM_READ_TIMEOUT:-2s}
+
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
     depends_on:
       subs-db:
         condition: service_healthy
     networks:
       - subs-network
-      - crm-network
+      - backend-network
 
   subs-db:
     image: postgres:17-alpine
@@ -27,7 +29,7 @@ services:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
-      - "${DB_EXTERNAL_PORT:-5433}:5432"
+      - "${DB_EXTERNAL_PORT:-5434}:5432"
     volumes:
       - subs_postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -40,9 +42,9 @@ services:
 
 networks:
   subs-network:
-  crm-network:
+  backend-network:
     external: true
-    name: ${CRM_DOCKER_NETWORK}
+    name: easy-project-backend
 
 volumes:
   subs_postgres_data:

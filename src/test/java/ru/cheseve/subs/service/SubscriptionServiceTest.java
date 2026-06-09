@@ -12,16 +12,17 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
-import ru.cheseve.subs.dto.subscription.SubscriptionFilterDTO;
-import ru.cheseve.subs.dto.subscription.SubscriptionPatchRequest;
-import ru.cheseve.subs.dto.subscription.SubscriptionRequestDTO;
-import ru.cheseve.subs.dto.subscription.SubscriptionResponseDTO;
-import ru.cheseve.subs.entity.Subscription;
-import ru.cheseve.subs.enums.EventType;
-import ru.cheseve.subs.exception.SubscriptionAlreadyExistsException;
-import ru.cheseve.subs.exception.SubscriptionNotFoundException;
-import ru.cheseve.subs.mapper.SubscriptionMapper;
-import ru.cheseve.subs.repository.SubscriptionRepository;
+import ru.cheseve.subs.subscription.dto.SubscriptionFilterDTO;
+import ru.cheseve.subs.subscription.dto.SubscriptionPatchRequest;
+import ru.cheseve.subs.subscription.dto.SubscriptionRequest;
+import ru.cheseve.subs.subscription.dto.SubscriptionResponse;
+import ru.cheseve.subs.subscription.entity.Subscription;
+import ru.cheseve.subs.subscription.enums.EventType;
+import ru.cheseve.subs.subscription.exception.SubscriptionAlreadyExistsException;
+import ru.cheseve.subs.subscription.exception.SubscriptionNotFoundException;
+import ru.cheseve.subs.subscription.mapper.SubscriptionMapper;
+import ru.cheseve.subs.subscription.repository.SubscriptionRepository;
+import ru.cheseve.subs.subscription.service.SubscriptionService;
 
 import java.time.Instant;
 import java.util.List;
@@ -57,7 +58,7 @@ class SubscriptionServiceTest {
 
     @Test
     void getSubscription_existingId_returnsResponse() {
-        var expectedResponse = new SubscriptionResponseDTO(
+        var expectedResponse = new SubscriptionResponse(
                 subscription.getId(),
                 subscription.getCustomerId(),
                 subscription.getProductId(),
@@ -92,7 +93,7 @@ class SubscriptionServiceTest {
         var filter = new SubscriptionFilterDTO(null, null, null, null, null);
         var pageable = PageRequest.of(0, 10);
         var page = new PageImpl<>(List.of(subscription), pageable, 1);
-        var expectedResponse = new SubscriptionResponseDTO(
+        var expectedResponse = new SubscriptionResponse(
                 subscription.getId(),
                 subscription.getCustomerId(),
                 subscription.getProductId(),
@@ -113,14 +114,14 @@ class SubscriptionServiceTest {
 
     @Test
     void createSubscription_returnsResponse() {
-        var request = new SubscriptionRequestDTO(2L, 3L, EventType.PRICE_CHANGED);
+        var request = new SubscriptionRequest(2L, 3L, EventType.PRICE_CHANGED);
         var noIdSubscription = Subscription.builder()
                 .customerId(2L)
                 .productId(3L)
                 .eventType(EventType.PRICE_CHANGED)
                 .createdAt(subscription.getCreatedAt())
                 .build();
-        var expectedResponse = new SubscriptionResponseDTO(
+        var expectedResponse = new SubscriptionResponse(
                 subscription.getId(),
                 subscription.getCustomerId(),
                 subscription.getProductId(),
@@ -141,7 +142,7 @@ class SubscriptionServiceTest {
 
     @Test
     void createSubscription_existingSubscription_throwsAlreadyExists() {
-        var request = new SubscriptionRequestDTO(2L, 3L, EventType.PRICE_CHANGED);
+        var request = new SubscriptionRequest(2L, 3L, EventType.PRICE_CHANGED);
         var noIdSubscription = Subscription.builder()
                 .customerId(2L)
                 .productId(3L)
@@ -160,24 +161,24 @@ class SubscriptionServiceTest {
 
     @Test
     void changeSubscriptionEventType_existingId_returnsResponse() {
-        var request = new SubscriptionPatchRequest(EventType.PRODUCT_AVAILABLE);
-        var expectedResponse = new SubscriptionResponseDTO(
-                1L, 2L, 3L, EventType.PRODUCT_AVAILABLE, subscription.getCreatedAt());
+        var request = new SubscriptionPatchRequest(EventType.NAME_CHANGED);
+        var expectedResponse = new SubscriptionResponse(
+                1L, 2L, 3L, EventType.NAME_CHANGED, subscription.getCreatedAt());
         when(repository.findById(1L)).thenReturn(Optional.of(subscription));
-        when(mapper.toResponse(argThat(sub -> sub.getEventType() == EventType.PRODUCT_AVAILABLE)))
+        when(mapper.toResponse(argThat(sub -> sub.getEventType() == EventType.NAME_CHANGED)))
                 .thenReturn(expectedResponse);
 
         var result = service.changeSubscriptionEventType(request, 1L);
 
         assertEquals(expectedResponse, result);
         verify(repository).findById(1L);
-        verify(mapper).toResponse(argThat(sub -> sub.getEventType() == EventType.PRODUCT_AVAILABLE));
+        verify(mapper).toResponse(argThat(sub -> sub.getEventType() == EventType.NAME_CHANGED));
         verifyNoMoreInteractions(repository, mapper);
     }
 
     @Test
     void changeSubscriptionEventType_notExistingId_throwsNotFound() {
-        var request = new SubscriptionPatchRequest(EventType.PRODUCT_AVAILABLE);
+        var request = new SubscriptionPatchRequest(EventType.NAME_CHANGED);
         when(repository.findById(1L)).thenReturn(Optional.empty());
 
         assertThrows(SubscriptionNotFoundException.class, () -> service.changeSubscriptionEventType(request, 1L));
