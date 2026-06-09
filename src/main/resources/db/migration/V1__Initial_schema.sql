@@ -6,7 +6,7 @@ CREATE TABLE subscriptions
     id          BIGINT PRIMARY KEY DEFAULT nextval('subscriptions_seq'),
     customer_id BIGINT      NOT NULL,
     product_id  BIGINT      NOT NULL,
-    event_type  VARCHAR(50),
+    event_type  VARCHAR(50) NOT NULL,
     created_at  TIMESTAMPTZ NOT NULL,
     CONSTRAINT uq_subscription UNIQUE (customer_id, product_id, event_type)
 );

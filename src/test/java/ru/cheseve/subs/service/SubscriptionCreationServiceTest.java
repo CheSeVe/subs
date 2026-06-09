@@ -7,13 +7,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import ru.cheseve.subs.crm.CrmClient;
-import ru.cheseve.subs.dto.subscription.SubscriptionRequestDTO;
-import ru.cheseve.subs.dto.subscription.SubscriptionResponseDTO;
-import ru.cheseve.subs.enums.EventType;
-import ru.cheseve.subs.exception.CustomerNotFoundException;
-import ru.cheseve.subs.exception.ProductNotFoundException;
-import ru.cheseve.subs.exception.SubscriptionAlreadyExistsException;
+import ru.cheseve.subs.integration.crm.CrmClient;
+import ru.cheseve.subs.subscription.dto.SubscriptionRequest;
+import ru.cheseve.subs.subscription.dto.SubscriptionResponse;
+import ru.cheseve.subs.subscription.enums.EventType;
+import ru.cheseve.subs.subscription.exception.CustomerNotFoundException;
+import ru.cheseve.subs.subscription.exception.ProductNotFoundException;
+import ru.cheseve.subs.subscription.exception.SubscriptionAlreadyExistsException;
+import ru.cheseve.subs.subscription.service.SubscriptionCreationService;
+import ru.cheseve.subs.subscription.service.SubscriptionService;
 
 import java.time.Instant;
 
@@ -33,8 +35,8 @@ class SubscriptionCreationServiceTest {
 
     @Test
     void create_existingIds_createsSubscription() {
-        var request = new SubscriptionRequestDTO(1L, 2L, EventType.PRICE_CHANGED);
-        var response = new SubscriptionResponseDTO(10L, 1L, 2L, EventType.PRICE_CHANGED, Instant.parse("2026-01-01T00:00:00Z"));
+        var request = new SubscriptionRequest(1L, 2L, EventType.PRICE_CHANGED);
+        var response = new SubscriptionResponse(10L, 1L, 2L, EventType.PRICE_CHANGED, Instant.parse("2026-01-01T00:00:00Z"));
 
         when(subscriptionService.existsByCustomerIdAndProductIdAndEventType(request)).thenReturn(false);
         when(crmClient.customerExistsById(1L)).thenReturn(true);
@@ -54,7 +56,7 @@ class SubscriptionCreationServiceTest {
 
     @Test
     void create_conflictSubscription_throwsAlreadyExists() {
-        var request = new SubscriptionRequestDTO(1L, 2L, EventType.PRICE_CHANGED);
+        var request = new SubscriptionRequest(1L, 2L, EventType.PRICE_CHANGED);
 
         when(subscriptionService.existsByCustomerIdAndProductIdAndEventType(request)).thenReturn(true);
 
@@ -66,7 +68,7 @@ class SubscriptionCreationServiceTest {
 
     @Test
     void create_customerDoesNotExist_throwsCustomerNotFound() {
-        var request = new SubscriptionRequestDTO(1L, 2L, EventType.PRICE_CHANGED);
+        var request = new SubscriptionRequest(1L, 2L, EventType.PRICE_CHANGED);
 
 
         when(subscriptionService.existsByCustomerIdAndProductIdAndEventType(request)).thenReturn(false);
@@ -80,7 +82,7 @@ class SubscriptionCreationServiceTest {
 
     @Test
     void create_productDoesNotExist_throwsProductNotFound() {
-        var request = new SubscriptionRequestDTO(1L, 2L, EventType.PRICE_CHANGED);
+        var request = new SubscriptionRequest(1L, 2L, EventType.PRICE_CHANGED);
 
         when(subscriptionService.existsByCustomerIdAndProductIdAndEventType(request)).thenReturn(false);
         when(crmClient.customerExistsById(1L)).thenReturn(true);

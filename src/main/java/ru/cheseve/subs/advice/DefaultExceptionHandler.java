@@ -8,10 +8,11 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import ru.cheseve.subs.crm.CrmClientException;
+import ru.cheseve.subs.integration.crm.exception.CrmClientException;
 import ru.cheseve.subs.dto.ExceptionResponse;
+import ru.cheseve.subs.subscription.exception.EmptyCustomerIdsException;
 import ru.cheseve.subs.exception.NotFoundException;
-import ru.cheseve.subs.exception.SubscriptionAlreadyExistsException;
+import ru.cheseve.subs.subscription.exception.SubscriptionAlreadyExistsException;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.exc.InvalidFormatException;
 
@@ -33,6 +34,13 @@ public class DefaultExceptionHandler {
     @ExceptionHandler(SubscriptionAlreadyExistsException.class)
     public ResponseEntity<ExceptionResponse> handleSubscriptionAlreadyExists(SubscriptionAlreadyExistsException ex) {
         log.warn("Subscription already exists: {}", ex.getMessage());
+        ExceptionResponse exceptionResponse = new ExceptionResponse(ex.getMessage());
+        return new ResponseEntity<>(exceptionResponse, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(EmptyCustomerIdsException.class)
+    public ResponseEntity<ExceptionResponse> handleEmptyCustomerIds(EmptyCustomerIdsException ex) {
+        log.warn("No nonnull ids in request: {}", ex.getMessage());
         ExceptionResponse exceptionResponse = new ExceptionResponse(ex.getMessage());
         return new ResponseEntity<>(exceptionResponse, HttpStatus.CONFLICT);
     }
